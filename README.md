@@ -32,7 +32,7 @@ Inkognito wird als kommerzielles macOS-Produkt mit privacy-first Local-Workflow 
 - macOS 26 oder neuer
 - Apple Silicon
 - Xcode 16 oder neuer für lokale Builds
-- Für die zusätzliche Erkennung: lokal laufendes Ollama und das heruntergeladene Modell `qwen3.5:9b`. Die Funktion kann unter „Einstellungen → Zusätzliche Erkennung“ ausgeschaltet werden. Bei eingeschalteter Funktion meldet Inkognito einen Fehler, wenn Ollama oder das Modell nicht erreichbar ist.
+- Für die zusätzliche Erkennung: lokal laufendes Ollama und ein installiertes lokales GGUF-Modell. Unter „Einstellungen → Zusätzliche Erkennung“ lässt sich das Modell aus der Ollama-Liste auswählen und die Funktion ausschalten. Standardmäßig ist `qwen3.5:9b` ausgewählt. Bei eingeschalteter Funktion meldet Inkognito einen Fehler, wenn Ollama oder das Modell nicht erreichbar ist.
 
 Inkognito sendet den erkannten Dokumenttext für den zusätzlichen Erkennungsschritt an `127.0.0.1:11434` und akzeptiert dafür nur das lokale GGUF-Modell. Die Modelltreffer sind Vorschläge und müssen geprüft werden; die Erkennung garantiert keine vollständige Anonymisierung.
 

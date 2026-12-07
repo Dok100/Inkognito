@@ -77,7 +77,7 @@ enum PIIDetectorSpanSanitizationSupport {
                 return true
             }
             if source == .pattern,
-               (!looksLikeNameishWord(text) || containsStructuralFieldLabel(text)) {
+               (!(looksLikeNameishWord(text) || isCompleteConjoinedCoupleName(text)) || containsStructuralFieldLabel(text)) {
                 return true
             }
             if source == .pattern, looksLikeSentenceFragmentPerson(text) {
@@ -289,6 +289,10 @@ enum PIIDetectorSpanSanitizationSupport {
         return cleaned.range(of: pattern, options: .regularExpression) != nil
     }
 
+    nonisolated static func isCompleteConjoinedCoupleName(_ text: String) -> Bool {
+        text.range(of: #"^[A-ZÄÖÜ][a-zäöüß-]+[ \t]+und[ \t]+[A-ZÄÖÜ][a-zäöüß-]+[ \t]+[A-ZÄÖÜ][a-zäöüß-]+$"#, options: .regularExpression) != nil
+    }
+
     nonisolated static func looksLikeNameishWord(_ text: String) -> Bool {
         let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard cleaned.count >= 3, cleaned.rangeOfCharacter(from: .decimalDigits) == nil else { return false }
@@ -390,7 +394,7 @@ enum PIIDetectorSpanSanitizationSupport {
             "name", "vorname", "nachname", "strasse", "hausnr", "hausnummer",
             "plz", "postleitzahl", "ort", "stadt", "email", "telefon", "mobil",
             "iban", "bic", "konto", "kundennummer", "vertragsnummer",
-            "anschrift", "rechnungsanschrift", "lieferanschrift", "ansprechpartner"
+            "anschrift", "rechnungsanschrift", "lieferanschrift", "lieferadresse", "kontoinhaber", "ansprechpartner"
         ]
         return !labels.isDisjoint(with: tokens)
     }

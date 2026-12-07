@@ -46,6 +46,8 @@ enum PIIDetectorInferenceSupport {
 
     nonisolated static func postProcessSpans(_ spans: [DetectedSpan], in text: String) -> [DetectedSpan] {
         let filtered = spans.filter { span in
+            if ["private_person", "private_address"].contains(span.category),
+               PIIDetectionContextPolicy.crossesStructuralLabel(in: text, start: span.start, end: span.end) { return false }
             guard span.category == "private_date" else { return true }
             return !PIIDetectionContextPolicy.isNonPersonalDateField(in: text, start: span.start, end: span.end)
         }

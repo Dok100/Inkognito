@@ -1,7 +1,7 @@
 import Foundation
 
 enum OllamaDetectionSupport {
-    private static let model = "qwen3.5:9b"
+    static let defaultModel = "qwen3.5:9b"
     private static let endpoint = URL(string: "http://127.0.0.1:11434")!
     private static let categories = Set(["private_person", "private_address", "private_date", "private_email", "private_phone", "account_number", "secret"])
 
@@ -28,7 +28,25 @@ enum OllamaDetectionSupport {
         }
     }
 
-    static func detect(_ text: String) async throws -> [DetectedSpan] {
+    private struct ModelList: Decodable {
+        struct Model: Decodable { let name: String }
+        let models: [Model]
+    }
+
+    static func installedModels() async throws -> [String] {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = 10
+        configuration.connectionProxyDictionary = [:]
+        let session = URLSession(configuration: configuration, delegate: NoRedirect(), delegateQueue: nil)
+        defer { session.invalidateAndCancel() }
+        let (data, response) = try await session.data(from: endpoint.appendingPathComponent("/api/tags"))
+        guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode) else {
+            throw HMDError.message("Der lokale Ollama-Dienst ist nicht erreichbar.")
+        }
+        return try JSONDecoder().decode(ModelList.self, from: data).models.map(\.name).sorted()
+    }
+
+    static func detect(_ text: String, model: String = defaultModel) async throws -> [DetectedSpan] {
         guard !text.isEmpty else { return [] }
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 180

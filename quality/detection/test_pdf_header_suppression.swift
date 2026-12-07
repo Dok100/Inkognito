@@ -42,6 +42,9 @@ enum NativePDFContextAnalyzer {
         precondition(PDFHeaderSuppressionSupport.shouldSuppressHeaderLikeFinding(finding("Hafenstadt", in: invoice, category: "private_person"), in: invoice))
         precondition(PDFHeaderSuppressionSupport.shouldSuppressHeaderLikeFinding(finding("Serviceplatz 8, 20599 Hafenstadt", in: invoice, category: "private_address"), in: invoice))
         precondition(!PDFHeaderSuppressionSupport.shouldSuppressHeaderLikeFinding(finding("41998 Lindenhagen", in: invoice, category: "private_address"), in: invoice))
+        let inline = "Elektrowelt24 GmbH · Hafenallee 9 · 28195 Weserbrueck\nBestellt durch: Jonas Weber\nEheleute\nJonas und Nina Weber\nAhornweg 21\n24589 Lindenried"
+        precondition(PDFHeaderSuppressionSupport.shouldSuppressHeaderLikeFinding(finding("28195", in: inline, category: "private_address"), in: inline))
+        precondition(!PDFHeaderSuppressionSupport.shouldSuppressHeaderLikeFinding(finding("24589", in: inline, category: "private_address"), in: inline))
         print("PDF-Unterdrückung: getrennte Felder, Wiederholungen und ungültige Offsets OK")
     }
 }

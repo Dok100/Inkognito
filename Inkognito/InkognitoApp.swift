@@ -6,6 +6,7 @@ enum AppPreferencesKeys {
     static let appearanceMode = "Inkognito.appearanceMode"
     static let recentsEnabled = "Inkognito.recents.enabled"
     static let ollamaEnabled = "Inkognito.ollama.enabled"
+    static let ollamaModel = "Inkognito.ollama.model"
 }
 
 enum AppAppearanceMode: String, CaseIterable, Identifiable {
@@ -105,8 +106,25 @@ struct AppSettingsView: View {
     @AppStorage(AppPreferencesKeys.appearanceMode) private var appearanceModeRawValue = AppAppearanceMode.system.rawValue
     @AppStorage(AppPreferencesKeys.recentsEnabled) private var recentsEnabled = true
     @AppStorage(AppPreferencesKeys.ollamaEnabled) private var ollamaEnabled = true
+    @AppStorage(AppPreferencesKeys.ollamaModel) private var ollamaModel = OllamaDetectionSupport.defaultModel
+    @State private var ollamaModels: [String] = []
+    @State private var ollamaStatus: String?
+    @State private var isLoadingOllamaModels = false
     @State private var cleanupStatusMessage: String?
     @State private var isCleaningUpModelVersions = false
+
+    private func loadOllamaModels() async {
+        guard !isLoadingOllamaModels else { return }
+        isLoadingOllamaModels = true
+        defer { isLoadingOllamaModels = false }
+        do {
+            ollamaModels = try await OllamaDetectionSupport.installedModels()
+            ollamaStatus = ollamaModels.isEmpty ? "Keine installierten Ollama-Modelle gefunden." : nil
+        } catch {
+            ollamaModels = []
+            ollamaStatus = "Ollama-Modelle konnten nicht geladen werden. Prüfe, ob Ollama läuft, und aktualisiere die Liste."
+        }
+    }
 
     private var selectedAppearance: Binding<AppAppearanceMode> {
         Binding(
@@ -134,8 +152,24 @@ struct AppSettingsView: View {
             }
 
             Section("Zusätzliche Erkennung") {
-                Toggle("Ollama mit Qwen 3.5 9B verwenden", isOn: $ollamaEnabled)
-                Text("Prüft Dokumenttext zusätzlich über Ollama auf diesem Mac. Ollama und das lokale Modell qwen3.5:9b müssen verfügbar sein. Ergebnisse anschließend prüfen.")
+                Toggle("Ollama verwenden", isOn: $ollamaEnabled)
+                HStack {
+                    Picker("Modell", selection: $ollamaModel) {
+                        if !ollamaModels.contains(ollamaModel) {
+                            Text("\(ollamaModel) (nicht in der Liste)").tag(ollamaModel)
+                        }
+                        ForEach(ollamaModels, id: \.self) { model in
+                            Text(model).tag(model)
+                        }
+                    }
+                    Button("Aktualisieren") { Task { await loadOllamaModels() } }
+                        .disabled(isLoadingOllamaModels)
+                }
+                if let ollamaStatus {
+                    Text(ollamaStatus).font(.callout).foregroundStyle(.secondary)
+                }
+                Text("Prüft Dokumenttext zusätzlich über Ollama auf diesem Mac. Nur lokale GGUF-Modelle sind verwendbar. Die Erkennungsqualität hängt vom Modell ab; Ergebnisse anschließend prüfen.")
+                    .task { await loadOllamaModels() }
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }

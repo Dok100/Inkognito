@@ -10,6 +10,14 @@ struct DetectedSpan { let id = UUID(); let category: String; let text: String; l
             let output = PIIDetectorSpanSanitizationSupport.sanitizeSpans([input])
             precondition(output.count == 1 && output[0].text == value && output[0].start == input.start && output[0].end == input.end)
         }
+        let pairText = "Jonas und Nina Weber"
+        let pair = DetectedSpan(category: "private_person", text: pairText, start: 0, end: pairText.count, confidence: 0.98, source: .pattern)
+        precondition(PIIDetectorSpanSanitizationSupport.sanitizeSpans([pair]).first?.text == pairText)
+        let falseNames = ["Lieferadresse und Kontoinhaber\nNordlicht", "Lieferadresse und Kontoinhaber Nordlicht", "Sylvia Kern\nLieferadresse"]
+        for value in falseNames {
+            let falseSpan = DetectedSpan(category: "private_person", text: value, start: 0, end: value.count, confidence: 0.99, source: .pattern)
+            precondition(PIIDetectorSpanSanitizationSupport.sanitizeSpans([falseSpan]).isEmpty)
+        }
         print("Namensfelder: Werte überstehen die Trefferbereinigung")
     }
 }

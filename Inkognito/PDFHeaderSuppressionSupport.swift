@@ -90,7 +90,7 @@ enum PDFHeaderSuppressionSupport {
                line.range(of: #"\b\d{5}\s+[\p{L}][\p{L}\-]+"#, options: .regularExpression) != nil,
                line.range(of: #"(?i)\b[\p{L}.\-]+(?:straße|strasse|str\.|weg|allee|platz|gasse|ring)\s+\d+"#, options: .regularExpression) != nil {
                 let preceding = lines[max(0, index - 3)..<index].joined(separator: " ")
-                if preceding.range(of: #"(?i)\b(?:gmbh|ag|ug|ohg|kg)\b"#, options: .regularExpression) != nil {
+                if (preceding + " " + line).range(of: #"(?i)\b(?:gmbh|ag|ug|ohg|kg)\b"#, options: .regularExpression) != nil {
                     return true
                 }
             }

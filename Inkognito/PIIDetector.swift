@@ -270,12 +270,13 @@ final class PIIDetector {
             }
             guard case .success(let existingSpans) = existing else { return existing }
             do {
-                let additional = try await OllamaDetectionSupport.detect(text)
+                let selectedModel = UserDefaults.standard.string(forKey: AppPreferencesKeys.ollamaModel) ?? OllamaDetectionSupport.defaultModel
+                let additional = try await OllamaDetectionSupport.detect(text, model: selectedModel)
                 return .success(PIIDetectorInferenceSupport.postProcessSpans(existingSpans + additional, in: text))
             } catch is CancellationError {
                 return .failure(CancellationError())
             } catch {
-                return .failure(HMDError.message("Ollama-Erkennung fehlgeschlagen: \(error.localizedDescription) Starte Ollama mit dem lokalen Modell qwen3.5:9b oder deaktiviere die zusätzliche Erkennung in den Einstellungen."))
+                return .failure(HMDError.message("Ollama-Erkennung fehlgeschlagen: \(error.localizedDescription) Prüfe Ollama und das ausgewählte lokale Modell oder deaktiviere die zusätzliche Erkennung in den Einstellungen."))
             }
         }
     }

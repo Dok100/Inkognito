@@ -59,6 +59,21 @@ enum NativePDFContextAnalyzer {
             let cleaned = line.text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !cleaned.isEmpty else { continue }
 
+            // Im Empfängerblock wird ein Paar mit gemeinsamem Nachnamen als
+            // vollständige Zeile erfasst, auch wenn ein Modell nur einen Namen liefert.
+            if index > 0, index + 1 < lines.count,
+               lines[index - 1].text.trimmingCharacters(in: .whitespacesAndNewlines).localizedCaseInsensitiveCompare("Eheleute") == .orderedSame,
+               cleaned.range(of: #"^[A-ZÄÖÜ][a-zäöüß-]+[ \t]+und[ \t]+[A-ZÄÖÜ][a-zäöüß-]+[ \t]+[A-ZÄÖÜ][a-zäöüß-]+$"#, options: .regularExpression) != nil,
+               lines[index + 1].text.range(of: #"(?i)(?:straße|strasse|str\.|weg|allee|platz|gasse|ring)[ \t]*[0-9]+"#, options: .regularExpression) != nil {
+                appendSpan(for: line, matchedText: cleaned, category: "private_person")
+                continue
+            }
+
+            if let identifier = PIIDetectionContextPolicy.labeledDocumentIdentifier(in: cleaned) ?? PIIDetectionContextPolicy.receiptIdentifier(in: cleaned) {
+                appendSpan(for: line, matchedText: identifier, category: "account_number")
+                continue
+            }
+
             if let name = PIIDetectionContextPolicy.labeledPersonName(in: cleaned) {
                 appendSpan(for: line, matchedText: name, category: "private_person")
                 continue

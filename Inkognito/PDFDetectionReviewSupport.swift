@@ -116,11 +116,14 @@ enum PDFDetectionReviewSupport {
             map: offsetMap,
             originalCount: source.text.count
         )
+        // Bereinigte Feldwerte behalten sonst gelegentlich den ursprünglichen
+        // Bereich mit Feldbezeichnung. Nur eindeutig enthaltene Werte eingrenzen.
+        let exact = PIIDetectionContextPolicy.exactSubrange(of: span.text, in: source.text, start: start, end: end)
         let translated = DetectedSpan(
             category: span.category,
             text: span.text,
-            start: start,
-            end: end,
+            start: exact?.0 ?? start,
+            end: exact?.1 ?? end,
             confidence: span.confidence,
             source: span.source
         )
