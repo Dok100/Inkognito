@@ -73,7 +73,8 @@ enum PIIDetectorPatternDiagnosticsSupport {
         switch source {
         case .model: return "Modell"
         case .pattern: return "Regex"
-        case .mixed: return "Modell + Regex"
+        case .ollama: return "Ollama"
+        case .mixed: return "Mehrere Quellen"
         }
     }
 }

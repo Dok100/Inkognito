@@ -9,7 +9,7 @@ xcodebuild -project Inkognito.xcodeproj -scheme Inkognito -sdk macosx build
 ## Regressionen
 
 ```bash
-CLANG_MODULE_CACHE_PATH=/private/tmp/swift-module-cache swift scripts/run_detection_regressions.swift
+bash quality/detection/run.sh
 ```
 
 Die aktuell abgesicherten Dokumentklassen und Soll-/Nicht-Soll-Faelle stehen in `docs/detection-testmatrix.md`.
@@ -19,7 +19,7 @@ Die aktuell abgesicherten Dokumentklassen und Soll-/Nicht-Soll-Faelle stehen in 
 ### Neues Detection-Problem aus echter Datei
 
 1. anonymisierte Fixture erzeugen
-2. Regression in `scripts/run_detection_regressions.swift` ergaenzen
+2. Soweit möglich einen gezielten Regressionstest unter `quality/detection/` ergänzen.
 3. Heuristik oder Pattern anpassen
 4. Build und Regressionen erneut laufen lassen
 

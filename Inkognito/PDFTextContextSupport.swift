@@ -8,7 +8,7 @@ enum PDFTextContextSupport {
         guard !cleaned.isEmpty else { return false }
 
         let explicitPrefixes = [
-            "kundin:", "kunde:", "lieferadresse:", "lieferanschrift", "anschrift:",
+            "kundin:", "kunde:", "rechnungsempfanger:", "lieferadresse:", "lieferanschrift", "anschrift:",
             "schriftverkehr", "kontoinhaber:", "kontoinhaberin:",
             "abweichender ansprechpartner", "bestellt durch:", "besteller:", "bestellerin:", "name:",
             "eheleute", "herr", "frau",

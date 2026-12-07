@@ -5,13 +5,15 @@ import CoreGraphics
 enum DetectionSource: String, Codable, Sendable {
     case model
     case pattern
+    case ollama
     case mixed
 
     var label: String {
         switch self {
         case .model: "Modell"
         case .pattern: "Regex"
-        case .mixed: "Modell + Regex"
+        case .ollama: "Ollama"
+        case .mixed: "Mehrere Quellen"
         }
     }
 }
@@ -254,7 +256,7 @@ final class PIIDetector {
             currentPhase: phase,
             updatePhase: { [weak self] in self?.phase = $0 }
         ) { model in
-            await PIIDetectorModelLifecycleSupport.runOnBackground {
+            let existing = await PIIDetectorModelLifecycleSupport.runOnBackground {
                 PIIDetectorInferenceSupport.detect(
                     text,
                     model: model,
@@ -262,6 +264,18 @@ final class PIIDetector {
                     postProcess: PIIDetectorInferenceSupport.postProcessSpans(_:in:),
                     printDiagnostics: PIIDetectorPatternDiagnosticsSupport.printPatternDiagnostics(_:postProcessed:in:)
                 )
+            }
+            guard UserDefaults.standard.object(forKey: AppPreferencesKeys.ollamaEnabled) as? Bool ?? true else {
+                return existing
+            }
+            guard case .success(let existingSpans) = existing else { return existing }
+            do {
+                let additional = try await OllamaDetectionSupport.detect(text)
+                return .success(PIIDetectorInferenceSupport.postProcessSpans(existingSpans + additional, in: text))
+            } catch is CancellationError {
+                return .failure(CancellationError())
+            } catch {
+                return .failure(HMDError.message("Ollama-Erkennung fehlgeschlagen: \(error.localizedDescription) Starte Ollama mit dem lokalen Modell qwen3.5:9b oder deaktiviere die zusätzliche Erkennung in den Einstellungen."))
             }
         }
     }

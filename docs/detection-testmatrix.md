@@ -1,7 +1,6 @@
 # Detection-Testmatrix
 
-Diese Matrix beschreibt die aktuell repo-tauglich abgesicherten Detection-Regressionsfaelle.
-Der Clipboard-/Platzhalterpfad ist zusaetzlich manuell gegen dieselben Problemklassen nachgeprueft und gehoert damit funktional zum abgeschlossenen PROJ-1-Umfang.
+Diese Matrix dokumentiert historische Detection-Regressionsfaelle und ihre erwarteten Ergebnisse. Das dazugehörige Skript `scripts/run_detection_regressions.swift` fehlt im aktuellen Repository; aus dieser Matrix allein folgt daher kein aktueller Testnachweis. Die vorhandenen gezielten Tests und neuen erfundenen Testdokumente sind in `quality/detection/README.md` beschrieben.
 
 ## Dokumentklassen
 
@@ -38,6 +37,5 @@ Der Clipboard-/Platzhalterpfad ist zusaetzlich manuell gegen dieselben Problemkl
 ## Pflege
 
 1. Neue anonymisierte Fixture unter `fixtures/detection/` ablegen.
-2. Dokumentklasse in `scripts/run_detection_regressions.swift` einordnen.
-3. Soll-/Nicht-Soll-Faelle in die Matrix und in die Regression aufnehmen.
-4. Lauf ueber `CLANG_MODULE_CACHE_PATH=/private/tmp/swift-module-cache swift scripts/run_detection_regressions.swift` grün halten.
+2. Soll-/Nicht-Soll-Faelle und Dokumentklasse beschreiben.
+3. Wenn möglich einen gezielten Test unter `quality/detection/` ergänzen und mit `bash quality/detection/run.sh` ausführen.

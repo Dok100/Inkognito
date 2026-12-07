@@ -818,7 +818,7 @@ private struct DiagnosticsSheet: View {
                                                     .font(.system(size: 12))
                                                     .textSelection(.enabled)
                                                 if developerModeEnabled {
-                                                    Text("Konfidenz \(Int(finding.confidence * 100))% · Zeichen \(finding.start)-\(finding.end)")
+                                                    Text(finding.source == .ollama ? "Ollama-Vorschlag · Zeichen \(finding.start)-\(finding.end)" : "Konfidenz \(Int(finding.confidence * 100))% · Zeichen \(finding.start)-\(finding.end)")
                                                         .font(.system(size: 11))
                                                         .foregroundStyle(.primary.opacity(colorScheme == .dark ? 0.72 : 0.62))
                                                 } else {
@@ -992,6 +992,8 @@ private struct DiagnosticsSheet: View {
         switch finding.source {
         case .pattern:
             return "Regelbasiert erkannt"
+        case .ollama:
+            return "Ollama-Vorschlag zur Sichtprüfung"
         case .mixed:
             return "Mehrfach bestätigt"
         case .model:
@@ -1110,7 +1112,8 @@ private struct DiagnosticsSheet: View {
                     "sourceLabel": finding.source.label
                 ]
             },
-            "diagnostics": entry.diagnostics
+            "diagnostics": entry.diagnostics,
+            "previewDiagnostics": entry.previewDiagnostics
         ]
 
         guard JSONSerialization.isValidJSONObject(payload),
@@ -4398,7 +4401,7 @@ private struct ReviewFindingRow: View {
     }
 
     private var lowConfidenceInlineBadge: some View {
-        Text("\(Int((Double(finding.confidence) * 100).rounded()))%")
+        Text(finding.source == .ollama ? "Prüfen" : "\(Int((Double(finding.confidence) * 100).rounded()))%")
             .font(.system(size: 10, weight: .semibold, design: .rounded))
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
@@ -4443,7 +4446,7 @@ private struct ReviewFindingRow: View {
     }
 
     private var confidenceBadge: some View {
-        Text("Konf. \(confidenceText)")
+        Text(finding.source == .ollama ? "Prüfen" : "Konf. \(confidenceText)")
             .font(.system(size: 10, weight: .semibold, design: .rounded))
             .padding(.horizontal, 8)
             .padding(.vertical, 4)

@@ -1,0 +1,117 @@
+{
+  "modell": "urchade/gliner_multi_pii-v1",
+  "device": "mps",
+  "labels": [
+    "person",
+    "address",
+    "date of birth",
+    "email",
+    "iban",
+    "insurance number",
+    "customer number"
+  ],
+  "threshold": 0.5,
+  "faelle": [
+    {
+      "fall": "Brief",
+      "soll": [
+        "Mara Winter",
+        "Fichtenweg 17",
+        "54321 Lindenstadt",
+        "KD-483726"
+      ],
+      "gefunden": [
+        "Frau Mara Winter",
+        "Fichtenweg 17\n54321 Lindenstadt",
+        "KD-483726"
+      ],
+      "vollstaendig": [
+        "KD-483726"
+      ],
+      "nicht_exakt": [
+        "Mara Winter",
+        "Fichtenweg 17",
+        "54321 Lindenstadt"
+      ],
+      "abweichend": [
+        "Frau Mara Winter",
+        "Fichtenweg 17\n54321 Lindenstadt"
+      ],
+      "nicht_im_text": [],
+      "sekunden": 1.34
+    },
+    {
+      "fall": "Formular",
+      "soll": [
+        "Jona",
+        "Feldmann",
+        "08.02.1982",
+        "jona.feldmann@example.org"
+      ],
+      "gefunden": [
+        "08.02.1982",
+        "jona.feldmann"
+      ],
+      "vollstaendig": [
+        "08.02.1982"
+      ],
+      "nicht_exakt": [
+        "Jona",
+        "Feldmann",
+        "jona.feldmann@example.org"
+      ],
+      "abweichend": [
+        "jona.feldmann"
+      ],
+      "nicht_im_text": [],
+      "sekunden": 0.25
+    },
+    {
+      "fall": "Kontext",
+      "soll": [
+        "Nora Falk",
+        "DE89 3704 0044 0532 0130 00"
+      ],
+      "gefunden": [
+        "Nora Falk",
+        "DE89 3704 0044 0532 0130 00"
+      ],
+      "vollstaendig": [
+        "Nora Falk",
+        "DE89 3704 0044 0532 0130 00"
+      ],
+      "nicht_exakt": [],
+      "abweichend": [],
+      "nicht_im_text": [],
+      "sekunden": 0.18
+    },
+    {
+      "fall": "OCR",
+      "soll": [
+        "Timo Berg",
+        "Ahornstrasse 4",
+        "67890 Sonnental",
+        "VS 713 509 28"
+      ],
+      "gefunden": [
+        "Herr Timo Berg",
+        "Ahornstrasse 4\n67890 Sonnental",
+        "VS 713 509 28"
+      ],
+      "vollstaendig": [
+        "VS 713 509 28"
+      ],
+      "nicht_exakt": [
+        "Timo Berg",
+        "Ahornstrasse 4",
+        "67890 Sonnental"
+      ],
+      "abweichend": [
+        "Herr Timo Berg",
+        "Ahornstrasse 4\n67890 Sonnental"
+      ],
+      "nicht_im_text": [],
+      "sekunden": 0.21
+    }
+  ]
+}

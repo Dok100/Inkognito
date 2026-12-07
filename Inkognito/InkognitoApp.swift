@@ -5,6 +5,7 @@ import Carbon.HIToolbox
 enum AppPreferencesKeys {
     static let appearanceMode = "Inkognito.appearanceMode"
     static let recentsEnabled = "Inkognito.recents.enabled"
+    static let ollamaEnabled = "Inkognito.ollama.enabled"
 }
 
 enum AppAppearanceMode: String, CaseIterable, Identifiable {
@@ -103,6 +104,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct AppSettingsView: View {
     @AppStorage(AppPreferencesKeys.appearanceMode) private var appearanceModeRawValue = AppAppearanceMode.system.rawValue
     @AppStorage(AppPreferencesKeys.recentsEnabled) private var recentsEnabled = true
+    @AppStorage(AppPreferencesKeys.ollamaEnabled) private var ollamaEnabled = true
     @State private var cleanupStatusMessage: String?
     @State private var isCleaningUpModelVersions = false
 
@@ -127,6 +129,13 @@ struct AppSettingsView: View {
                 .pickerStyle(.segmented)
 
                 Text(selectedAppearance.wrappedValue.description)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section("Zusätzliche Erkennung") {
+                Toggle("Ollama mit Qwen 3.5 9B verwenden", isOn: $ollamaEnabled)
+                Text("Prüft Dokumenttext zusätzlich über Ollama auf diesem Mac. Ollama und das lokale Modell qwen3.5:9b müssen verfügbar sein. Ergebnisse anschließend prüfen.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }

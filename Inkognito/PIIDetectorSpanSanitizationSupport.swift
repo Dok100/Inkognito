@@ -603,6 +603,7 @@ enum PIIDetectorSpanSanitizationSupport {
         if span.category != "custom_identifier" { rank += 100 }
         switch span.source {
         case .model: rank += 30
+        case .ollama: rank += 15
         case .mixed: rank += 20
         case .pattern: rank += 10
         }

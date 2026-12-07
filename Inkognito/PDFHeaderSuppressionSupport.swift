@@ -25,12 +25,14 @@ enum PDFHeaderSuppressionSupport {
             of: #"^[a-zäöüß]{4,}$"#,
             options: .regularExpression
         ) != nil
+        let isAddressFragment = span.category == "private_address" &&
+            cleanedSnippet.range(of: #"^(?:\d{5}|[\p{L}][\p{L}\-]{2,})$"#, options: .regularExpression) != nil
         let isLikelyPersonName = span.category == "private_person" &&
             cleanedSnippet.range(
                 of: #"(?i)^(?:herr|frau)\s+[A-ZÄÖÜ][A-Za-zÄÖÜäöüß\-]+(?:\s+[A-ZÄÖÜ][A-Za-zÄÖÜäöüß\-]+){1,2}$|^[A-ZÄÖÜ][A-Za-zÄÖÜäöüß\-]+(?:\s+[A-ZÄÖÜ][A-Za-zÄÖÜäöüß\-]+){1,2}(?:,\s*(?:CEO|CFO|COO|CTO|CMO))?$"#,
                 options: .regularExpression
             ) != nil
-        guard isPostalCity || isBareCityToken || isStreetAddress || isLikelyPersonName else { return false }
+        guard isPostalCity || isBareCityToken || isAddressFragment || isStreetAddress || isLikelyPersonName || span.category == "private_phone" else { return false }
 
         let lines = pageText.components(separatedBy: .newlines)
         let headerKeywords = [
@@ -51,12 +53,60 @@ enum PDFHeaderSuppressionSupport {
             PDFTextContextSupport.looksLikeRecipientMarkerLine(line)
         }
 
-        for (index, line) in lines.enumerated() {
+        // Bei unpassenden Offsets lieber den Treffer behalten als eine andere
+        // Fundstelle (etwa in einer E-Mail-Adresse) zur Unterdrückung heranziehen.
+        guard span.start >= 0, span.end > span.start, span.end <= pageText.count else { return false }
+        let start = pageText.index(pageText.startIndex, offsetBy: span.start)
+        let end = pageText.index(pageText.startIndex, offsetBy: span.end)
+        let actual = String(pageText[start..<end])
+            .replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard actual.compare(cleanedSnippet, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame else { return false }
+        let lineIndex = String(pageText[..<start]).components(separatedBy: .newlines).count - 1
+
+        for (index, line) in lines.enumerated() where index == lineIndex {
             let normalizedLine = line.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
             let compactLine = normalizedLine.filter { $0.isLetter || $0.isNumber }
             guard normalizedLine.localizedCaseInsensitiveContains(normalizedSnippet) ||
                     (!compactSnippet.isEmpty && compactLine.contains(compactSnippet))
             else { continue }
+
+            if span.category == "private_phone",
+               let recipientIndex = firstRecipientIndex,
+               index < recipientIndex,
+               line.range(of: #"(?i)^\s*(?:telefon|tel\.?|service)\s*:"#, options: .regularExpression) != nil {
+                let preceding = lines[max(0, index - 3)..<index].joined(separator: " ")
+                if preceding.range(of: #"(?i)\b(?:gmbh|ag|ug|ohg|kg)\b"#, options: .regularExpression) != nil {
+                    return true
+                }
+            }
+            if span.category == "private_phone" { return false }
+
+            // Ein einzelnes PLZ-/Ortstoken im Firmenkopf gehört nicht zum Empfänger.
+            // Dazu müssen Firmenname, komplette Adresszeile und Empfängermarker vorliegen.
+            if isAddressFragment,
+               let recipientIndex = firstRecipientIndex,
+               index < recipientIndex,
+               line.range(of: #"\b\d{5}\s+[\p{L}][\p{L}\-]+"#, options: .regularExpression) != nil,
+               line.range(of: #"(?i)\b[\p{L}.\-]+(?:straße|strasse|str\.|weg|allee|platz|gasse|ring)\s+\d+"#, options: .regularExpression) != nil {
+                let preceding = lines[max(0, index - 3)..<index].joined(separator: " ")
+                if preceding.range(of: #"(?i)\b(?:gmbh|ag|ug|ohg|kg)\b"#, options: .regularExpression) != nil {
+                    return true
+                }
+            }
+
+            if isAddressFragment { return false }
+
+            if span.category == "private_person",
+               line.range(of: #"(?i)^\s*(?:vorname|nachname|familienname|name)\s*:\s*"#, options: .regularExpression) != nil {
+                return false
+            }
+
+            if span.category == "private_address",
+               let address = PIIDetectionContextPolicy.labeledPostalCity(in: line),
+               address.compare(cleanedSnippet, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame {
+                return false
+            }
 
             if (isPostalCity || isStreetAddress) &&
                 DocumentTextHeuristics.looksLikeOrganizationHeaderLine(line) {

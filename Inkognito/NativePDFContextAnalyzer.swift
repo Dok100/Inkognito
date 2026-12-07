@@ -59,6 +59,16 @@ enum NativePDFContextAnalyzer {
             let cleaned = line.text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !cleaned.isEmpty else { continue }
 
+            if let name = PIIDetectionContextPolicy.labeledPersonName(in: cleaned) {
+                appendSpan(for: line, matchedText: name, category: "private_person")
+                continue
+            }
+
+            if let address = PIIDetectionContextPolicy.labeledPostalCity(in: cleaned) {
+                appendSpan(for: line, matchedText: address, category: "private_address")
+                continue
+            }
+
             if let inlineMatch = inlineContextPersonName(in: cleaned) {
                 appendSpan(for: line, matchedText: inlineMatch, category: "private_person")
                 continue
@@ -349,6 +359,10 @@ enum NativePDFContextAnalyzer {
 
         for streetIndex in (nameIndex + 1)..<searchEnd {
             let streetText = lines[streetIndex].text.trimmingCharacters(in: .whitespacesAndNewlines)
+            // Ein eigener Empfänger zwischen Überschrift und Straße beginnt einen neuen Block.
+            if streetText.range(of: #"(?i)^(?:herr|frau)\s+\S+"#, options: .regularExpression) != nil {
+                break
+            }
             guard !streetText.isEmpty, DocumentTextHeuristics.looksLikeGermanStreetLine(streetText) else { continue }
 
             for cityIndex in (streetIndex + 1)..<searchEnd {

@@ -185,6 +185,8 @@ enum StatusVisualSemantics {
         switch source {
         case .model:
             return trust
+        case .ollama:
+            return attention
         case .pattern:
             return regex
         case .mixed:

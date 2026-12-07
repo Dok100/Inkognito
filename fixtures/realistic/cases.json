@@ -1,0 +1,30 @@
+[
+  {
+    "id": "rechnung",
+    "title": "Rechnung mit Firmenkopf",
+    "text": "NORDLICHT TECHNIK GMBH\nServiceplatz 8, 20599 Hafenstadt\nTelefon: 0800 123 456\n\nRechnungsempfänger:\nFrau Elisa Brandt\nKastanienweg 12\n41998 Lindenhagen\n\nKundennummer: KD-582714\nRechnungsnummer: RE-84531\nRechnungsbetrag: 84,50 Euro\nZahlbar bis: 31.12.2026",
+    "expected": ["Elisa Brandt", "Kastanienweg 12", "41998 Lindenhagen", "KD-582714"],
+    "preserve": ["NORDLICHT TECHNIK GMBH", "Serviceplatz 8", "Rechnungsbetrag", "84,50 Euro", "31.12.2026"]
+  },
+  {
+    "id": "versicherung",
+    "title": "Versicherungsbrief mit wiederholtem Namen",
+    "text": "VERSICHERUNG AM PARK AG\n\nVersicherungsnehmer: Martin Sommer\nVersicherungsnummer: VS-904-318-72\nGeburtsdatum: 17.04.1981\n\nSehr geehrter Herr Sommer,\nwir haben Ihren Vertrag aktualisiert.\nBei Rückfragen erreichen Sie Martin Sommer unter martin.sommer@example.org.",
+    "expected": ["Martin Sommer", "VS-904-318-72", "17.04.1981", "Herr Sommer", "Martin Sommer", "martin.sommer@example.org"],
+    "preserve": ["VERSICHERUNG AM PARK AG", "wir haben Ihren Vertrag aktualisiert"]
+  },
+  {
+    "id": "formular",
+    "title": "Formular mit einzelnen Feldern",
+    "text": "KUNDENDATEN\n\nVorname: Lea\nNachname: Bergmann\nStraße: Tulpenweg 7\nPLZ und Ort: 64831 Neustadt\nE-Mail: lea.bergmann@example.org\nTelefon: 07131 555 0284\n\nAusgefüllt am: 12.06.2026",
+    "expected": ["Lea", "Bergmann", "Tulpenweg 7", "64831 Neustadt", "lea.bergmann@example.org", "07131 555 0284"],
+    "preserve": ["Vorname:", "Nachname:", "E-Mail:", "Ausgefüllt am:"]
+  },
+  {
+    "id": "bildschirmfoto",
+    "title": "Screenshot mit OCR-ähnlichen Feldnamen",
+    "text": "VERTRAGSÜBERSICHT\n\nName: Jana Meier\nAnschrift: Birkenstrasse 5\nOrt: 73462 Westheim\nVersicherungsnr.: VA 583 102 46\nE-MaiI: jana.meier@example.org\n\nStatus: aktiv",
+    "expected": ["Jana Meier", "Birkenstrasse 5", "73462 Westheim", "VA 583 102 46", "jana.meier@example.org"],
+    "preserve": ["VERTRAGSÜBERSICHT", "Status: aktiv"]
+  }
+]

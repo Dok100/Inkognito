@@ -67,6 +67,8 @@
 		9666A776027D4D08A7AA1A6F /* PDFReviewContextSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9666A775027D4D08A7AA1A6F /* PDFReviewContextSupport.swift */; };
 		B3490FE595564511A89B2770 /* PIIDetectorLifecycleSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3490FE495564511A89B2770 /* PIIDetectorLifecycleSupport.swift */; };
 		C40B5E93F6A246A88A74E580 /* PIIDetectorInferenceSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C40B5E92F6A246A88A74E580 /* PIIDetectorInferenceSupport.swift */; };
+		AABBCCDD1122334455667702 /* OllamaDetectionSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDD1122334455667701 /* OllamaDetectionSupport.swift */; };
+		AABBCCDD1122334455667704 /* PIIDetectionContextPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDD1122334455667703 /* PIIDetectionContextPolicy.swift */; };
 		8C85EA4C7B3EE4C6C90E33C8 /* RedactionStyle+UI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C42BC2F0B92D079C8823A274 /* RedactionStyle+UI.swift */; };
 		8C85EA4D7B3EE4C6C90E33C8 /* RedactionStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C85EA4D7B3EE4C6C90E33C7 /* RedactionStyle.swift */; };
 		8D91AF0E1A5C4A0AA819A0D4 /* RedactionRendering.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D91AF0D1A5C4A0AA819A0D4 /* RedactionRendering.swift */; };
@@ -139,6 +141,8 @@
 		9666A775027D4D08A7AA1A6F /* PDFReviewContextSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFReviewContextSupport.swift; sourceTree = "<group>"; };
 		B3490FE495564511A89B2770 /* PIIDetectorLifecycleSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PIIDetectorLifecycleSupport.swift; sourceTree = "<group>"; };
 		C40B5E92F6A246A88A74E580 /* PIIDetectorInferenceSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PIIDetectorInferenceSupport.swift; sourceTree = "<group>"; };
+		AABBCCDD1122334455667701 /* OllamaDetectionSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OllamaDetectionSupport.swift; sourceTree = "<group>"; };
+		AABBCCDD1122334455667703 /* PIIDetectionContextPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PIIDetectionContextPolicy.swift; sourceTree = "<group>"; };
 		61E5A003F4A76A66AC1D8D11 /* RedactionWorkflowModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedactionWorkflowModels.swift; sourceTree = "<group>"; };
 		7E6DA5A34505432A8BC06A0D /* ImageDetectionLifecycleSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageDetectionLifecycleSupport.swift; sourceTree = "<group>"; };
 		663CD89A7239649CB385B317 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -290,6 +294,8 @@
 				5682A395E7604FC095E7FB84 /* PIIDetector.swift */,
 				8FAD2A96695E4BAAA6491918 /* PIIDetectorClipboardSessionSupport.swift */,
 				C40B5E92F6A246A88A74E580 /* PIIDetectorInferenceSupport.swift */,
+				AABBCCDD1122334455667701 /* OllamaDetectionSupport.swift */,
+				AABBCCDD1122334455667703 /* PIIDetectionContextPolicy.swift */,
 				B3490FE495564511A89B2770 /* PIIDetectorLifecycleSupport.swift */,
 				E8C7F95532834F6984BCA9E1 /* PIIDetectorModelCacheSupport.swift */,
 				4F8CC86469B9489EA4E2902E /* PIIDetectorPatternDiagnosticsSupport.swift */,
@@ -432,6 +438,8 @@
 				E8C7F95632834F6984BCA9E1 /* PIIDetectorModelCacheSupport.swift in Sources */,
 				8FAD2A97695E4BAAA6491918 /* PIIDetectorClipboardSessionSupport.swift in Sources */,
 				C40B5E93F6A246A88A74E580 /* PIIDetectorInferenceSupport.swift in Sources */,
+				AABBCCDD1122334455667702 /* OllamaDetectionSupport.swift in Sources */,
+				AABBCCDD1122334455667704 /* PIIDetectionContextPolicy.swift in Sources */,
 				B3490FE595564511A89B2770 /* PIIDetectorLifecycleSupport.swift in Sources */,
 				4F8CC86569B9489EA4E2902E /* PIIDetectorPatternDiagnosticsSupport.swift in Sources */,
 				8843A2C63A0D4C3B90A71F93 /* PIIDetectorPlaceholderSupport.swift in Sources */,

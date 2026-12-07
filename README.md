@@ -32,11 +32,13 @@ Inkognito wird als kommerzielles macOS-Produkt mit privacy-first Local-Workflow 
 - macOS 26 oder neuer
 - Apple Silicon
 - Xcode 16 oder neuer für lokale Builds
+- Für die zusätzliche Erkennung: lokal laufendes Ollama und das heruntergeladene Modell `qwen3.5:9b`. Die Funktion kann unter „Einstellungen → Zusätzliche Erkennung“ ausgeschaltet werden. Bei eingeschalteter Funktion meldet Inkognito einen Fehler, wenn Ollama oder das Modell nicht erreichbar ist.
+
+Inkognito sendet den erkannten Dokumenttext für den zusätzlichen Erkennungsschritt an `127.0.0.1:11434` und akzeptiert dafür nur das lokale GGUF-Modell. Die Modelltreffer sind Vorschläge und müssen geprüft werden; die Erkennung garantiert keine vollständige Anonymisierung.
 
 ## Release-Stand
 
 - Die App baut aktuell erfolgreich über `xcodebuild -project Inkognito.xcodeproj -scheme Inkognito -sdk macosx build`.
-- Die Detection-Regressionen laufen aktuell mit `202` Checks grün.
 - Distributionsspezifische Neuaufsetzung für Sparkle und historische Update-Pfade bleibt separat unter `PROJ-22` nachgehalten.
 
 ## Build
@@ -52,9 +54,13 @@ Dann in Xcode:
 
 ## Regressionen
 
+Gezielte Regressionstests für Ollama-Textbereiche und PDF-Zuordnung:
+
 ```bash
-CLANG_MODULE_CACHE_PATH=/private/tmp/swift-module-cache swift scripts/run_detection_regressions.swift
+bash quality/detection/run.sh
 ```
+
+Die erfundenen Testdokumente und der optionale Qwen-Einzeltest sind in [quality/detection/README.md](quality/detection/README.md) beschrieben. Die ältere Detection-Testmatrix liegt unter `docs/detection-testmatrix.md`; ihr früheres Regressionsskript ist im aktuellen Repository nicht vorhanden.
 
 ## Repository-Struktur
 

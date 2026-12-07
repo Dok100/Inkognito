@@ -45,7 +45,11 @@ enum PIIDetectorInferenceSupport {
     }
 
     nonisolated static func postProcessSpans(_ spans: [DetectedSpan], in text: String) -> [DetectedSpan] {
-        let sanitized = PIIDetectorSpanSanitizationSupport.sanitizeSpans(spans)
+        let filtered = spans.filter { span in
+            guard span.category == "private_date" else { return true }
+            return !PIIDetectionContextPolicy.isNonPersonalDateField(in: text, start: span.start, end: span.end)
+        }
+        let sanitized = PIIDetectorSpanSanitizationSupport.sanitizeSpans(filtered)
         let deduplicated = PIIDetectorSpanSanitizationSupport.deduplicateExactSpans(sanitized)
         let merged = PIIDetectorSpanSanitizationSupport.mergeEquivalentSpans(deduplicated)
         let withoutConjoinedFragments = PIIDetectorSpanSanitizationSupport.suppressConjoinedNameFragments(merged)

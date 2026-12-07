@@ -27,13 +27,8 @@ enum PDFReviewContextSupport {
         pageText: String,
         on page: PDFPage
     ) -> [CGRect] {
-        guard span.category == "private_person" || span.category == "private_address" else {
-            return baseRects
-        }
-
-        var expanded = baseRects
-        expanded.append(contentsOf: contextualRedactionLabelRects(for: span, in: pageText, on: page))
-        return deduplicatedRects(expanded)
+        // Feldbezeichnungen und Kontextzeilen sind keine Bestandteile des Treffers.
+        return deduplicatedRects(baseRects)
     }
 
     static func deduplicatedRects(_ rects: [CGRect]) -> [CGRect] {
@@ -54,29 +49,4 @@ enum PDFReviewContextSupport {
         return unique
     }
 
-    private static func contextualRedactionLabelRects(
-        for span: DetectedSpan,
-        in pageText: String,
-        on page: PDFPage
-    ) -> [CGRect] {
-        var matches: [CGRect] = []
-        for line in PDFTextContextSupport.contextualRedactionLabelLines(for: span, in: pageText) {
-            matches.append(contentsOf: rects(for: line, on: page))
-        }
-
-        return deduplicatedRects(matches)
-    }
-
-    private static func rects(for line: NativePDFPageTextLine, on page: PDFPage) -> [CGRect] {
-        guard let selection = page.selection(for: line.range) else {
-            let occurrence = PDFTextRectResolver.occurrenceIndex(of: line.text, in: page.string ?? "", start: line.range.location)
-            return PDFTextRectResolver.rectsByTextSearch(needle: line.text, occurrenceIndex: occurrence, on: page)
-        }
-        let directRects = PDFTextRectResolver.perLineRects(of: selection, on: page)
-        if !directRects.isEmpty {
-            return directRects
-        }
-        let occurrence = PDFTextRectResolver.occurrenceIndex(of: line.text, in: page.string ?? "", start: line.range.location)
-        return PDFTextRectResolver.rectsByTextSearch(needle: line.text, occurrenceIndex: occurrence, on: page)
-    }
 }

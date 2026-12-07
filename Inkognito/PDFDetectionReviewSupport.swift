@@ -20,22 +20,33 @@ enum PDFDetectionReviewSupport {
         boundingRects: (DetectedSpan, PDFPageTextSource, PDFPage) -> [CGRect],
         rectsViaOCRFallback: ([DetectedSpan], PDFPage) async -> [(CGRect, DetectedSpan)]
     ) async -> PDFPageDetectionReviewResult {
-        let visibleDebugSpans = (spans + contextualSupplementalSpans + ocrSupplemental.0)
+        // Modelltreffer beziehen sich auf den normalisierten Text; Kontexttreffer
+        // dagegen bereits auf den ursprünglichen Seitentext.
+        let visibleModelSpans = spans.filter { span in
+            let (start, end) = OCRNormalizer.translateRange(
+                start: span.start, end: span.end, map: offsetMap, originalCount: source.text.count
+            )
+            let translated = DetectedSpan(category: span.category, text: span.text, start: start, end: end, confidence: span.confidence, source: span.source)
+            return !suppressHeaderLikeFinding(translated, source.text)
+        }
+        let visibleContextSpans = (contextualSupplementalSpans + ocrSupplemental.0)
             .filter { !suppressHeaderLikeFinding($0, source.text) }
+        let visibleDebugSpans = visibleModelSpans + visibleContextSpans
 
         var reviewCandidates: [ReviewFindingCandidate] = []
         var pageReviewCandidates: [ReviewFindingCandidate] = []
         var totalRects = 0
         var unmapped: [DetectedSpan] = []
 
-        for span in visibleDebugSpans {
-            let (translated, rects) = translatedSpanAndRects(
-                for: span,
-                source: source,
-                page: page,
-                offsetMap: offsetMap,
-                boundingRects: boundingRects
-            )
+        for (span, usesNormalizedOffsets) in visibleModelSpans.map({ ($0, true) }) + visibleContextSpans.map({ ($0, false) }) {
+            let translated: DetectedSpan
+            let rects: [CGRect]
+            if usesNormalizedOffsets {
+                (translated, rects) = translatedSpanAndRects(for: span, source: source, page: page, offsetMap: offsetMap, boundingRects: boundingRects)
+            } else {
+                translated = span
+                rects = boundingRects(span, source, page)
+            }
             if rects.isEmpty {
                 unmapped.append(translated)
             } else {
@@ -82,22 +93,6 @@ enum PDFDetectionReviewSupport {
                 pageReviewCandidates.append(candidate)
                 totalRects += rects.count
             }
-        }
-
-        for span in contextualSupplementalSpans + ocrSupplemental.0 {
-            let rects = boundingRects(span, source, page)
-            guard !rects.isEmpty else { continue }
-            let candidate = ReviewFindingCandidate(
-                category: span.category,
-                snippet: span.text,
-                source: span.source,
-                confidence: span.confidence,
-                pageIndex: nil,
-                rects: PDFReviewContextSupport.deduplicatedRects(rects)
-            )
-            reviewCandidates.append(candidate)
-            pageReviewCandidates.append(candidate)
-            totalRects += rects.count
         }
 
         return PDFPageDetectionReviewResult(
