@@ -2,7 +2,8 @@ import Foundation
 
 enum PIIDetectorPlaceholderSupport {
     nonisolated static func placeholderize(text: String, spans: [DetectedSpan]) -> TextAnonymizationResult {
-        let selectedSpans = selectNonOverlappingSpans(spans)
+        let adjustedSpans = spans.map { narrowAddressPrefix($0, in: text) }
+        let selectedSpans = selectNonOverlappingSpans(adjustedSpans)
 
         var assignedPlaceholders: [String: String] = [:]
         var placeholderByKey: [String: String] = [:]
@@ -39,6 +40,23 @@ enum PIIDetectorPlaceholderSupport {
             replacementCount: selectedSpans.count,
             placeholders: assignedPlaceholders
         )
+    }
+
+    // Satzteile gehören nicht in die rückübersetzbare Adresse.
+    nonisolated static func narrowAddressPrefix(_ span: DetectedSpan, in text: String) -> DetectedSpan {
+        guard span.category == "private_address", span.start >= 0,
+              span.end > span.start, span.end <= text.count else { return span }
+        let lower = text.index(text.startIndex, offsetBy: span.start)
+        let upper = text.index(text.startIndex, offsetBy: span.end)
+        let original = String(text[lower..<upper])
+        let prefixPattern = #"(?i)^(?:wohne|leben|lebe|wohnhaft|wohnt|wohnen)[ \t]+(?:in|an|auf)[ \t]+(?:der|dem|den)[ \t]+"#
+        guard let prefix = original.range(of: prefixPattern, options: .regularExpression) else { return span }
+        let remainder = String(original[prefix.upperBound...])
+        let streetPattern = #"(?i)^[\p{L}][\p{L}.'’ -]*(?:straße|strasse|str\.|weg|allee|platz|gasse|ring|ufer|steig|steige)[ \t]*[0-9]+[a-z]?(?:\b|$)"#
+        guard remainder.range(of: streetPattern, options: .regularExpression) != nil else { return span }
+        return DetectedSpan(category: span.category, text: remainder,
+                            start: span.start + original.distance(from: original.startIndex, to: prefix.upperBound),
+                            end: span.end, confidence: span.confidence, source: span.source)
     }
 
     nonisolated static func restorePlaceholders(in text: String, placeholders: [String: String]) -> TextRestorationResult {

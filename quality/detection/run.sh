@@ -20,6 +20,9 @@ swiftc -swift-version 6 -parse-as-library Inkognito/PDFReviewContextSupport.swif
 swiftc -swift-version 6 -parse-as-library Inkognito/DocumentTextHeuristics.swift Inkognito/PIIDetectionContextPolicy.swift Inkognito/PDFTextContextSupport.swift Inkognito/PDFHeaderSuppressionSupport.swift Inkognito/PDFReviewContextSupport.swift Inkognito/PDFDetectionReviewSupport.swift quality/detection/test_pdf_review_filter.swift -o "$build_dir/pdf-review"
 "$build_dir/pdf-review"
 
+swiftc -swift-version 6 -parse-as-library Inkognito/PIIDetectorPlaceholderSupport.swift quality/detection/test_clipboard_roundtrip.swift -o "$build_dir/clipboard"
+"$build_dir/clipboard"
+
 if [[ "${1:-}" == "--ollama" ]]; then
   swiftc -swift-version 6 -parse-as-library Inkognito/OllamaDetectionSupport.swift quality/detection/check_ollama_cases.swift -o "$build_dir/ollama-cases"
   "$build_dir/ollama-cases"
